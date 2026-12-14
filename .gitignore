@@ -6,3 +6,4 @@ eval_results.csv
 .env
 *.db
 uploads/
+*.pdf
