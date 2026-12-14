@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5f87">
+<title>WaterLeak SL</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="citizen">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="icons.svg#drop"/></svg></span>WaterLeak <b>SL</b></a>
+    <div class="topbar-actions">
+      <select id="lang" class="lang" aria-label="Language">
+        <option value="en">English</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option>
+      </select>
+      <a class="link-quiet" href="staff.html" data-t="staffLink">Staff login</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1 data-t="heroTitle">Report a water leak in under a minute</h1>
+      <p data-t="heroSub">Your photo and location go straight to the water team. No account needed.</p>
+    </div>
+    <ol class="hero-steps" aria-hidden="true">
+      <li><span>1</span><b data-t="stepShort1">Photo</b></li>
+      <li><span>2</span><b data-t="stepShort2">Location</b></li>
+      <li><span>3</span><b data-t="stepShort3">Details</b></li>
+    </ol>
+  </div>
+</section>
+
+<main class="citizen-grid">
+  <h2 class="sr-only" data-t="report">Report a leak</h2>
+
+  <!-- Step 1: photo -->
+  <section class="card step area-photo">
+    <div class="step-head"><span class="step-num">1</span><h3 data-t="photo">Take a photo of the leak</h3></div>
+    <label for="photo" class="dropzone">
+      <span class="dropzone-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="icons.svg#camera"/></svg></span>
+      <span data-t="photoHint">Tap to take or choose a photo</span>
+    </label>
+    <input type="file" id="photo" class="visually-hidden" accept="image/*" capture="environment">
+    <img id="preview" class="preview" hidden alt="">
+    <div id="aiBox" class="callout" hidden></div>
+  </section>
+
+  <!-- Step 2: location -->
+  <section class="card step area-map">
+    <div class="step-head"><span class="step-num">2</span><h3 data-t="loc">Check the location</h3></div>
+    <div class="input-group">
+      <input id="search" data-tp="searchPh" placeholder="Search an address">
+      <button id="searchBtn" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="icons.svg#search"/></svg><span data-t="searchBtn">Search</span></button>
+    </div>
+    <div id="map" class="map"></div>
+    <p id="gps" class="hint"></p>
+    <div id="nearbyBox" class="callout" hidden></div>
+  </section>
+
+  <!-- Step 3: details + send -->
+  <form class="card step area-details" onsubmit="return false">
+    <div class="step-head"><span class="step-num">3</span><h3 data-t="details">Details</h3></div>
+    <p class="hint" data-t="detailsHint">The AI fills these in from the photo. You can change them.</p>
+    <label class="field"><span data-t="fType">Leak type</span>
+      <select id="ltype">
+        <option value="small leak" data-t="tSmall">Small leak</option>
+        <option value="burst pipe" data-t="tBurst">Burst pipe</option>
+        <option value="overflow" data-t="tOverflow">Overflow</option>
+        <option value="stagnant water" data-t="tStagnant">Stagnant water</option>
+      </select></label>
+    <label class="field"><span data-t="fSize">Size</span>
+      <select id="sev">
+        <option value="25" data-t="sSmall">Small</option>
+        <option value="55" data-t="sMedium" selected>Medium</option>
+        <option value="90" data-t="sLarge">Large / flooding</option>
+      </select></label>
+    <label class="field"><span data-t="fRoad">Road</span>
+      <select id="road">
+        <option value="side" data-t="rSide">Side road / lane</option>
+        <option value="main" data-t="rMain">Main road</option>
+      </select></label>
+    <label class="field"><span data-t="fNear">Nearby places</span>
+      <select id="sens">
+        <option value="none" data-t="nNone">No hospital or school nearby</option>
+        <option value="school" data-t="nSchool">School nearby</option>
+        <option value="hospital" data-t="nHospital">Hospital nearby</option>
+      </select></label>
+    <label class="field"><span data-t="fDesc">Description</span>
+      <textarea id="desc" rows="3" data-tp="descPh" placeholder="Description (you can edit it)"></textarea></label>
+    <label class="field"><span data-t="fContact">Contact (optional)</span>
+      <input id="contact" data-tp="contactPh" placeholder="Phone or email for updates (optional, kept private)"></label>
+    <p class="hint privacy"><svg class="icon" aria-hidden="true"><use href="icons.svg#lock"/></svg><span data-t="privacy">We never show your contact details or photo publicly.</span></p>
+    <button id="submit" class="btn btn-primary btn-block"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg><span data-t="submit">Send report</span></button>
+    <p id="result" class="result" aria-live="polite"></p>
+  </form>
+
+  <!-- Track -->
+  <section class="card area-track">
+    <h3 data-t="track">Track a report</h3>
+    <p class="hint" data-t="trackHint">Enter the tracking ID you received.</p>
+    <div class="input-group">
+      <input id="tid" placeholder="WL-XXXXXX" aria-label="Tracking ID">
+      <button id="trackBtn" class="btn btn-secondary" data-t="check">Check</button>
+    </div>
+    <p id="trackResult" class="result"></p>
+  </section>
+</main>
+
+<footer class="footer"><a href="staff.html" data-t="staffLink">Staff login</a><br>WaterLeak SL · Group 04 · HD in AI &amp; SE · Map data © OpenStreetMap contributors</footer>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/exifr-lite.umd.js"></script>
+<script src="translations.js"></script>
+<script src="citizen.js"></script>
+</body>
+</html>
