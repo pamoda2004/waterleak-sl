@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+data/
+eval_photos/
+eval_results.csv
+.env
+*.db
+uploads/

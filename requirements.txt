@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+httpx
+pytest
+pillow
+scikit-learn
+joblib
+numpy
+psycopg[binary]
