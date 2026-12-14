@@ -3,6 +3,7 @@
 This file only puts the parts together. The work is done in the other files:
 
   routes_citizen.py   pages/API for citizens (report a leak, track it)       - no login
+  routes_account.py   sign in / out, change your own password               - all staff
   routes_staff.py     Fix First queue, repairs, statistics                   - officer / crew / admin
   routes_admin.py     users, AI performance, ML retraining                   - admin only
   helpers.py          shared helpers: save photo, Priority Score update, map lookups
@@ -17,7 +18,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from . import routes_admin, routes_citizen, routes_staff
+from . import routes_account, routes_admin, routes_citizen, routes_staff
 from .auth import seed_demo_users
 from .database import DB, init_schema
 
@@ -30,6 +31,7 @@ with DB() as db:
 
 # 2. Add the API routes
 app.include_router(routes_citizen.router)
+app.include_router(routes_account.router)
 app.include_router(routes_staff.router)
 app.include_router(routes_admin.router)
 
