@@ -3,6 +3,7 @@
   GET  /api/admin/users                 list users
   POST /api/admin/users                 add a user
   POST /api/admin/users/{id}/active     switch a user on / off
+  POST /api/admin/users/{id}/password   set a new password for a user (e.g. a forgotten password)
   GET  /api/admin/overview              AI performance, officer agreement (FG3), notification outbox
   POST /api/admin/retrain               train the ML model again with officer feedback
 """
@@ -12,7 +13,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 
 from . import ai_service, ml_model
-from .auth import create_user, current_user
+from .auth import check_new_password, create_user, current_user, save_new_password
 from .database import DB, USE_PG
 from .helpers import ADMIN_ONLY, log, recompute
 
@@ -29,6 +30,10 @@ class NewUserForm(BaseModel):
 
 class ActiveForm(BaseModel):
     active: bool
+
+
+class ResetPasswordForm(BaseModel):
+    password: str
 
 
 @router.get("/api/admin/users")
@@ -56,6 +61,21 @@ def set_active(user_id: int, form: ActiveForm, token: str = Header(None)):
         db.run("UPDATE users SET active = ? WHERE id = ?", (int(form.active), user_id))
         db.run("DELETE FROM sessions WHERE user_id = ?", (user_id,))   # log the user out everywhere
         log(db, admin["username"], "user active", f"user {user_id} -> {form.active}")
+    return {"done": True}
+
+
+@router.post("/api/admin/users/{user_id}/password")
+def reset_password(user_id: int, form: ResetPasswordForm, token: str = Header(None)):
+    """The admin gives a user a new password, e.g. when a crew member forgot theirs."""
+    with DB() as db:
+        admin = current_user(db, token, ADMIN_ONLY)
+        user = db.one("SELECT id, username FROM users WHERE id = ?", (user_id,))
+        if not user:
+            raise HTTPException(404, "No such user")
+        check_new_password(form.password)
+        save_new_password(db, user_id, form.password)
+        db.run("DELETE FROM sessions WHERE user_id = ?", (user_id,))   # the old password's sessions end
+        log(db, admin["username"], "reset password", user["username"])
     return {"done": True}
 
 
