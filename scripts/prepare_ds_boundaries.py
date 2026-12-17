@@ -30,7 +30,8 @@ def find_level3_file(folder):
     """In an unzipped HDX download, find the admin level 3 (DS division) file."""
     candidates = []
     for path in Path(folder).rglob("*"):
-        if path.suffix.lower() in (".geojson", ".json", ".shp") and "adm3" in path.name.lower():
+        name = path.name.lower()
+        if path.suffix.lower() in (".geojson", ".json", ".shp") and ("adm3" in name or "admin3" in name):
             candidates.append(path)
     if not candidates:
         sys.exit("Could not find an 'adm3' GeoJSON or .shp file inside the zip.")
@@ -74,8 +75,8 @@ def simplify(feature):
         coordinates = [[round_ring(ring) for ring in polygon] for polygon in geometry["coordinates"]]
     properties = feature.get("properties") or {}
     return {"type": "Feature",
-            "properties": {"district": property_value(properties, "ADM2_EN").replace(" District", ""),
-                           "ds_division": property_value(properties, "ADM3_EN")},
+            "properties": {"district": property_value(properties, "ADM2_EN", "adm2_name").replace(" District", ""),
+                           "ds_division": property_value(properties, "ADM3_EN", "adm3_name")},
             "geometry": {"type": "MultiPolygon", "coordinates": coordinates}}
 
 

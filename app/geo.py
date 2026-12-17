@@ -99,8 +99,8 @@ def _load_boundaries():
         lats = [point[1] for polygon in polygons for point in polygon[0]]
         properties = feature.get("properties") or {}
         _boundaries.append({
-            "district": property_value(properties, "district", "ADM2_EN").replace(" District", ""),
-            "ds_division": property_value(properties, "ds_division", "ADM3_EN"),
+            "district": property_value(properties, "district", "ADM2_EN", "adm2_name").replace(" District", ""),
+            "ds_division": property_value(properties, "ds_division", "ADM3_EN", "adm3_name"),
             "polygons": polygons,
             "box": (min(lats), max(lats), min(lons), max(lons)),
         })

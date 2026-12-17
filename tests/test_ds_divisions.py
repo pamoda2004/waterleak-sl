@@ -73,3 +73,23 @@ def test_prepare_script_reads_an_hdx_zip(tmp_path, monkeypatch):
 def test_coordinates_are_rounded_to_make_the_file_smaller():
     ring = [[79.123456789, 6.987654321], [79.123456781, 6.987654322], [79.2, 6.9]]
     assert prepare_ds_boundaries.round_ring(ring) == [[79.12346, 6.98765], [79.2, 6.9]]
+
+
+def test_prepare_script_supports_current_hdx_admin3_naming(tmp_path, monkeypatch):
+    hdx_current = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"adm2_name": "Colombo", "adm3_name": "Thimbirigasyaya"},
+         "geometry": {"type": "MultiPolygon", "coordinates": [[square(6.90, 79.86)]]}}]}
+    download = tmp_path / "lka_admin_boundaries.geojson.zip"
+    with zipfile.ZipFile(download, "w") as archive:
+        archive.writestr("lka_admin2.geojson", json.dumps({"type": "FeatureCollection", "features": []}))
+        archive.writestr("lka_admin3.geojson", json.dumps(hdx_current))
+    output = tmp_path / "out.geojson"
+    monkeypatch.setattr(prepare_ds_boundaries, "OUTPUT", output)
+    monkeypatch.setattr(sys, "argv", ["prepare_ds_boundaries.py", str(download)])
+
+    prepare_ds_boundaries.main()
+
+    monkeypatch.setattr(geo, "BOUNDARY_FILE", output)
+    monkeypatch.setattr(geo, "_boundaries", None)
+    assert geo.area_for(6.91, 79.87) == ("Colombo", "Thimbirigasyaya")
+    geo._boundaries = None
