@@ -7,6 +7,9 @@ calculates an explainable Priority Score, and officers get a ranked **Fix First*
 their jobs and must upload an after-repair photo before a leak is marked Resolved. The final decision
 always stays with a human officer. Pilot area: Colombo.
 
+The frontend and backend are in one repository. The frontend is in [`app/static/`](app/static), the backend is in
+[`app/`](app), and the documents are in [`Documents/`](Documents/README.md).
+
 ## Objectives
 - Let citizens report a located leak in under 60 seconds, without logging in (FG1)
 - Check each photo with AI and classify leak type and severity (FG2)
@@ -43,7 +46,7 @@ pip install -r requirements.txt
 ```
 
 ### Frontend and backend
-Both parts are in this repository and start with one command (see [Run the application](#run-the-application)).
+Both parts start with one command (see [Run the application](#run-the-application)).
 
 | Part | Folder | How to install and run it |
 |---|---|---|
