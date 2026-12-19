@@ -62,7 +62,7 @@ pip install -r requirements.txt
 
 ### Settings file (.env)
 Settings are kept in a file called `.env` in the project folder, so nothing has to be typed in the terminal.
-Copy `.env.example` to `.env` (one is already there) and fill in the values. `.env` is in `.gitignore`, so keys never go to Git.
+Copy `.env.example` to `.env` and fill in the values. `.env` is in `.gitignore`, so keys never go to Git.
 
 ### AI (optional but recommended)
 Get a free key at Google AI Studio (aistudio.google.com/app/apikey) and paste it into `.env`:
@@ -96,7 +96,7 @@ Demo data: `python scripts/seed_sample_data.py` adds 12 sample reports around Co
 
 ## Tests and evaluation
 ```
-python -m pytest -q                 # 75 automated tests
+python -m pytest -q                 # 77 automated tests
 python scripts/evaluate_ai.py       # FG2 accuracy on eval_photos/leak and eval_photos/not_leak
 ```
 | Test file | Module | What it checks |
@@ -136,3 +136,7 @@ tests/                       automated tests (conftest.py = shared set-up)
 docs/DESIGN.md               architecture, workflow, ERD, requirement checklist, changes from the proposal
 docs/USER_MANUAL.md          how citizens, officers, crews and admins use the system
 ```
+
+## Project documents
+The submission documents are in [`Documents/`](Documents/README.md): proposal, work breakdown structure,
+requirements specification, ER diagram, API documentation and final report.

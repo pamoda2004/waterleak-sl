@@ -292,3 +292,14 @@ def test_env_file_is_read(tmp_path, monkeypatch):
     assert os.environ["WL_TEST_C"] == "from-terminal"
     for k in ("WL_TEST_A", "WL_TEST_B"):
         monkeypatch.delenv(k, raising=False)
+
+
+def test_new_report_does_not_join_a_rejected_incident():
+    """A real leak near a rejected report must become its own incident, even with the same photo and type."""
+    old = submit(8.3114, 80.4037).json()["tracking_id"]
+    iid = [r for r in client.get("/api/incidents", headers=OFFICER).json() if r["tracking_id"] == old][0]["id"]
+    assert client.post(f"/api/incidents/{iid}/review", json={"valid": False}, headers=OFFICER).status_code == 200
+
+    new = submit(8.3114, 80.4037, confirm_incident_id=iid).json()
+    assert new["merged"] is False and new["tracking_id"] != old
+    assert client.get("/api/track/" + new["tracking_id"]).json()["status"] == "Pending"
