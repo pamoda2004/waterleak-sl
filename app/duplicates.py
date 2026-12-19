@@ -58,12 +58,12 @@ def open_incidents_near(db, lat, lon, radius_m):
     if USE_PG:
         rows = db.all(
             "SELECT *, ST_Distance(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography) AS distance_m "
-            "FROM incidents WHERE status != 'Resolved' AND "
+            "FROM incidents WHERE status NOT IN ('Resolved', 'Rejected') AND "
             "ST_DWithin(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, ?) ORDER BY distance_m",
             (lon, lat, lon, lat, radius_m))
     else:
         rows = []
-        for i in db.all("SELECT * FROM incidents WHERE status != 'Resolved'"):
+        for i in db.all("SELECT * FROM incidents WHERE status NOT IN ('Resolved', 'Rejected')"):
             i["distance_m"] = haversine_m(lat, lon, i["lat"], i["lon"])
             if i["distance_m"] <= radius_m:
                 rows.append(i)
