@@ -35,9 +35,22 @@ Leaflet + OpenStreetMap + Leaflet.heat, Google Gemini API, scikit-learn (Random 
 Pillow, pytest. Optional: Hugging Face CLIP.
 
 ## Setup and installation
+You need Python 3.10 or later and Git. Download the project and install the dependencies:
 ```
+git clone https://github.com/pamoda2004/waterleak-sl.git
+cd waterleak-sl
 pip install -r requirements.txt
 ```
+
+### Frontend and backend
+Both parts are in this repository and start with one command (see [Run the application](#run-the-application)).
+
+| Part | Folder | How to install and run it |
+|---|---|---|
+| Backend (Python, FastAPI) | `app/`, `database/` | Install `requirements.txt` as above, then start the server |
+| Frontend (HTML, CSS, JavaScript) | `app/static/` | No separate installation or build step. The backend serves these files, so the pages open in the browser once the server is running |
+
+The frontend libraries (such as Leaflet) are already included in `app/static/vendor/`, so Node.js and npm are not needed.
 
 ### Database
 **Quick start (no setup):** nothing to do - the app uses SQLite in `data/waterleak.db`.
